@@ -1,14 +1,20 @@
 import { useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import ProjectsExperience from './components/ProjectsExperience';
+import BrandIntro from './components/BrandIntro';
 import Services from './components/Services';
 import Differentials from './components/Differentials';
 import FounderShowcase from './components/FounderShowcase';
 import ContactForm from './components/ContactForm';
 import Footer from './components/Footer';
 import BudgetModal from './components/BudgetModal';
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 
 export default function App() {
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
+  const reduceMotion = useReducedMotion();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalPresetService, setModalPresetService] = useState('');
 
@@ -41,11 +47,14 @@ export default function App() {
 
   return (
     <div className="bg-[#0A0A0A] min-h-screen text-white relative">
+      <BrandIntro />
+      {!reduceMotion && <motion.div className="fixed left-0 right-0 top-0 z-[60] h-[3px] origin-left bg-[#ae83ff]" style={{ scaleX: progress }} aria-hidden="true" />}
       <Header onOpenBudgetModal={handleOpenBudgetModal} />
       
       <main>
         {/* Hero Section */}
         <Hero onCtaClick={handleScrollToContact} />
+        <ProjectsExperience onBudget={handleOpenBudgetModal} />
 
         {/* Services List Grid */}
         <Services onSelectService={handleOpenBudgetWithPreset} />

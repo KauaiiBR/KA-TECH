@@ -17,7 +17,7 @@ export default function Header({ onOpenBudgetModal }: HeaderProps) {
       setIsScrolled(window.scrollY > 20);
 
       // Track active section on scroll
-      const sections = ['inicio', 'servicos', 'diferenciais', 'fundador', 'contato'];
+      const sections = ['inicio', 'projetos', 'servicos', 'diferenciais', 'fundador', 'contato'];
       const scrollPosition = window.scrollY + 120;
 
       for (const section of sections) {
@@ -39,6 +39,7 @@ export default function Header({ onOpenBudgetModal }: HeaderProps) {
 
   const menuItems = [
     { id: 'inicio', label: 'Início' },
+    { id: 'projetos', label: 'Projetos' },
     { id: 'servicos', label: 'Serviços' },
     { id: 'diferenciais', label: 'Diferenciais' },
     { id: 'fundador', label: 'Fundador' },
@@ -68,8 +69,8 @@ export default function Header({ onOpenBudgetModal }: HeaderProps) {
         id="app-header"
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? 'bg-[#0A0A0Ac0] backdrop-blur-md border-b border-[#1e082f]/60 py-3 shadow-lg shadow-[#000000]/80'
-            : 'bg-transparent py-5'
+            ? 'bg-[#0A0A0Ae8] backdrop-blur-md border-b border-white/10 py-2 shadow-lg shadow-[#000000]/80'
+            : 'bg-transparent py-3'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -77,13 +78,16 @@ export default function Header({ onOpenBudgetModal }: HeaderProps) {
             {/* Logo */}
             <div 
               onClick={() => handleNavClick('inicio')}
-              className="flex items-center space-x-2 cursor-pointer group"
+               className="flex items-center space-x-2 cursor-pointer group"
+               role="button"
+               tabIndex={0}
+               onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleNavClick('inicio'); } }}
               id="header-logo"
             >
               <img 
                 src={kaTechLogo} 
                 alt="KA Tech Solutions" 
-                className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain transition-transform duration-300 group-hover:scale-105"
+                className="w-12 h-12 sm:w-14 sm:h-14 object-contain transition-transform duration-300 group-hover:scale-105"
               />
               <div className="flex flex-col hidden sm:block">
                 <span className="font-display font-black text-white text-base leading-none tracking-wider group-hover:text-[#7C3AED] transition-colors duration-300">
@@ -96,20 +100,20 @@ export default function Header({ onOpenBudgetModal }: HeaderProps) {
             </div>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center space-x-8" id="desktop-nav">
+            <nav className="hidden lg:flex items-center space-x-6" id="desktop-nav" aria-label="Navegação principal">
               {menuItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
                   className={`font-sans text-xs uppercase tracking-wider font-semibold transition-colors duration-300 cursor-pointer relative py-1 ${
-                    activeSection === item.id ? 'text-[#7C3AED]' : 'text-gray-300 hover:text-white'
+                    activeSection === item.id ? 'text-[#bb99ff]' : 'text-gray-300 hover:text-white'
                   }`}
                 >
                   {item.label}
                   {activeSection === item.id && (
                     <motion.div
                       layoutId="activeIndicator"
-                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#7C3AED]"
+                       className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#bb99ff]"
                       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                     />
                   )}
@@ -121,7 +125,7 @@ export default function Header({ onOpenBudgetModal }: HeaderProps) {
             <div className="flex items-center space-x-4">
               <button
                 onClick={onOpenBudgetModal}
-                className="hidden sm:flex items-center space-x-1.5 bg-[#7C3AED] hover:bg-[#6D28D9] text-white px-4 py-2 rounded font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 cursor-pointer border border-[#a78bfa]/20 hover:border-[#a78bfa]/40 hover:scale-101 hover:shadow-[0_0_15px_rgba(124,58,237,0.4)]"
+                className="hidden sm:flex items-center space-x-1.5 bg-[#a77aff] hover:bg-white text-[#100820] px-4 py-3 font-display font-black text-xs uppercase tracking-wider transition-all duration-300 cursor-pointer"
                 id="header-cta-btn"
               >
                 <span>Orçamento Rápido</span>
@@ -130,8 +134,9 @@ export default function Header({ onOpenBudgetModal }: HeaderProps) {
 
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden text-gray-300 hover:text-white p-1 cursor-pointer focus:outline-none"
-                aria-label="Toggle menu"
+                className="lg:hidden text-gray-300 hover:text-white p-1 cursor-pointer focus:outline-none"
+                aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+                aria-expanded={isMobileMenuOpen}
                 id="header-mobile-menu-trigger"
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -149,7 +154,7 @@ export default function Header({ onOpenBudgetModal }: HeaderProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/95 z-40 md:hidden flex flex-col justify-center px-6"
+            className="fixed inset-0 bg-black/95 z-40 lg:hidden flex flex-col justify-center px-6"
             id="mobile-nav-overlay"
           >
             <div className="space-y-6 flex flex-col items-center">
