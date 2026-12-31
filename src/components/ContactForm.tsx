@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Send, Phone, CheckCircle, ArrowUpRight, MessageSquareCode, Database, Trash2, Calendar, FileSpreadsheet, Globe, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ContactSubmission } from '../types';
+import { whatsAppDisplay, whatsAppUrl } from '../contact';
 
 interface ContactFormProps {
   initialSubject?: string;
@@ -144,14 +145,14 @@ export default function ContactForm({ initialSubject = '' }: ContactFormProps) {
   // Pre-formatted Brazilian WhatsApp api link generator for double-conversion opportunity
   const getWhatsAppLink = (submission?: ContactSubmission) => {
     const sub = submission || latestSubmission;
-    if (!sub) return 'https://api.whatsapp.com/send?phone=5538999406432&text=' + encodeURIComponent('Olá KA Tech Solutions! Gostaria de falar com um especialista sobre soluções de tecnologia e faturamento para minha empresa.');
+    if (!sub) return `${whatsAppUrl}&text=` + encodeURIComponent('Olá KA Tech Solutions! Gostaria de falar com um especialista sobre soluções de tecnologia e faturamento para minha empresa.');
     const text = `Olá KA Tech Solutions! Solicitei um Diagnóstico no site. Aqui estão os dados enviados:\n\n` +
                  `👤 Nome: ${sub.name}\n` +
                  `📧 E-mail: ${sub.email}\n` +
                  `📞 Telefone: ${sub.phone}\n` +
                  `🏢 Empresa: ${sub.company || 'Não informada'}\n\n` +
                  `💬 Mensagem/Desafios:\n${sub.message}`;
-    return `https://api.whatsapp.com/send?phone=5538999406432&text=${encodeURIComponent(text)}`;
+    return `${whatsAppUrl}&text=${encodeURIComponent(text)}`;
   };
 
   return (
@@ -185,7 +186,7 @@ export default function ContactForm({ initialSubject = '' }: ContactFormProps) {
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-[10px] uppercase font-mono tracking-wider text-gray-400 font-bold">Atendimento WhatsApp</span>
-                  <a href="https://api.whatsapp.com/send?phone=5538999406432" target="_blank" rel="noopener noreferrer" className="text-white hover:text-[#7C3AED] font-bold font-mono transition-colors">(38) 99940-6432</a>
+                  <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" className="text-white hover:text-[#7C3AED] font-bold font-mono transition-colors">{whatsAppDisplay}</a>
                 </div>
               </div>
 
@@ -487,7 +488,7 @@ export default function ContactForm({ initialSubject = '' }: ContactFormProps) {
                             <td className="p-3 text-gray-300">
                               <div className="flex flex-col text-[11px]">
                                 <span>{sub.email}</span>
-                                <span className="text-[#7C3AED] font-semibold">{sub.phone}</span>
+                                <span className="text-[#7C3AED] font-semibold">{sub.phone || 'Não informado'}</span>
                               </div>
                             </td>
                             <td className="p-3 text-gray-400 max-w-sm font-sans text-xs">

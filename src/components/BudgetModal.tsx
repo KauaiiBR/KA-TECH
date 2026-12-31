@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Send, CheckCircle, Smartphone } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ContactSubmission } from '../types';
+import { whatsAppUrl } from '../contact';
 
 interface BudgetModalProps {
   isOpen: boolean;
@@ -13,7 +14,6 @@ export default function BudgetModal({ isOpen, onClose, presetService = '' }: Bud
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    phone: '',
     company: '',
     service: presetService || 'Criação de Sites Comerciais',
     message: ''
@@ -27,14 +27,13 @@ export default function BudgetModal({ isOpen, onClose, presetService = '' }: Bud
   // WhatsApp Link Builder
   const getWhatsAppLink = (submission?: ContactSubmission | null) => {
     const sub = submission || latestSubmission;
-    if (!sub) return 'https://api.whatsapp.com/send?phone=5538999406432&text=' + encodeURIComponent('Olá KA Tech Solutions! Gostaria de falar com um especialista sobre soluções de tecnologia e faturamento para minha empresa.');
+    if (!sub) return `${whatsAppUrl}&text=` + encodeURIComponent('Olá KA Tech Solutions! Gostaria de falar com um especialista sobre soluções de tecnologia e faturamento para minha empresa.');
     const text = `Olá KA Tech Solutions! Solicitei um Orçamento Rápido no site. Aqui estão os dados enviados:\n\n` +
                  `👤 Nome: ${sub.name}\n` +
                  `📧 E-mail: ${sub.email}\n` +
-                 `📞 Telefone: ${sub.phone}\n` +
                  `🏢 Empresa: ${sub.company || 'Não informada'}\n\n` +
                  `💬 Detalhes/Desejos:\n${sub.message}`;
-    return `https://api.whatsapp.com/send?phone=5538999406432&text=${encodeURIComponent(text)}`;
+    return `${whatsAppUrl}&text=${encodeURIComponent(text)}`;
   };
 
   const servicesList = [
@@ -54,7 +53,7 @@ export default function BudgetModal({ isOpen, onClose, presetService = '' }: Bud
     e.preventDefault();
     setErrorMsg('');
 
-    if (!formData.name || !formData.email || !formData.phone) {
+    if (!formData.name || !formData.email) {
       setErrorMsg('Por favor, preencha os campos obrigatórios (*).');
       return;
     }
@@ -66,7 +65,6 @@ export default function BudgetModal({ isOpen, onClose, presetService = '' }: Bud
         id: `sub-${Date.now()}`,
         name: formData.name,
         email: formData.email,
-        phone: formData.phone,
         company: formData.company || 'Não informada',
         message: `[Orçamento Rápido - ${formData.service}] ${formData.message || 'Sem mensagem adicional.'}`,
         timestamp: new Date().toLocaleString('pt-BR'),
@@ -89,17 +87,16 @@ export default function BudgetModal({ isOpen, onClose, presetService = '' }: Bud
       setLatestSubmission(newSubmission);
       setIsSuccess(true);
 
-      // Auto-redirect to WhatsApp with formatted details
+      // Navigate in this tab so browser popup blockers cannot prevent the handoff.
       const whatsappUrl = getWhatsAppLink(newSubmission);
       if (whatsappUrl) {
-        window.open(whatsappUrl, '_blank');
+        window.location.assign(whatsappUrl);
       }
       
       // Reset
       setFormData({
         name: '',
         email: '',
-        phone: '',
         company: '',
         service: 'Criação de Sites Comerciais',
         message: ''
@@ -179,34 +176,17 @@ export default function BudgetModal({ isOpen, onClose, presetService = '' }: Bud
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {/* Email */}
-                      <div className="flex flex-col space-y-1">
-                        <label className="text-sm font-bold text-gray-200 font-mono">E-mail de Contato *</label>
-                        <input
-                          type="email"
-                          name="email"
-                          required
-                          value={formData.email}
-                          onChange={handleInputChange}
-                          placeholder="geraldo@saofrancisco.com"
-                          className="w-full bg-[#121212] border border-neutral-700 rounded px-3.5 py-2.5 text-base text-white focus:outline-none focus:border-[#7C3AED] focus:ring-1 focus:ring-[#7C3AED]"
-                        />
-                      </div>
-
-                      {/* Phone */}
-                      <div className="flex flex-col space-y-1">
-                        <label className="text-sm font-bold text-gray-200 font-mono">WhatsApp *</label>
-                        <input
-                          type="tel"
-                          name="phone"
-                          required
-                          value={formData.phone}
-                          onChange={handleInputChange}
-                          placeholder="(38) 99999-9999"
-                          className="w-full bg-[#121212] border border-neutral-700 rounded px-3.5 py-2.5 text-base text-white focus:outline-none focus:border-[#7C3AED] focus:ring-1 focus:ring-[#7C3AED]"
-                        />
-                      </div>
+                    <div className="flex flex-col space-y-1">
+                      <label className="text-sm font-bold text-gray-200 font-mono">E-mail de Contato *</label>
+                      <input
+                        type="email"
+                        name="email"
+                        required
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        placeholder="geraldo@saofrancisco.com"
+                        className="w-full bg-[#121212] border border-neutral-700 rounded px-3.5 py-2.5 text-base text-white focus:outline-none focus:border-[#7C3AED] focus:ring-1 focus:ring-[#7C3AED]"
+                      />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -262,7 +242,7 @@ export default function BudgetModal({ isOpen, onClose, presetService = '' }: Bud
                     className="w-full group mt-4 flex items-center justify-center space-x-2 bg-[#7C3AED] hover:bg-[#6D28D9] text-white py-3 px-4 rounded font-display font-extrabold text-xs uppercase tracking-widest transition-all duration-300 cursor-pointer disabled:opacity-50 hover:shadow-[0_0_15px_rgba(124,58,237,0.4)]"
                     id="modal-submit-btn"
                   >
-                    <span>{isSubmitting ? 'Armazenando dados...' : 'Enviar Pedido de Orçamento'}</span>
+                    <span>{isSubmitting ? 'Preparando mensagem...' : 'Continuar no WhatsApp'}</span>
                     <Send size={12} className="group-hover:translate-x-1 transition-transform" />
                   </button>
                 </form>
@@ -281,10 +261,10 @@ export default function BudgetModal({ isOpen, onClose, presetService = '' }: Bud
 
                   <div className="space-y-1.5">
                     <h4 className="font-display font-black text-lg text-white uppercase">
-                      Solicitação Recebida!
+                      Mensagem pronta para enviar
                     </h4>
                     <p className="text-xs text-gray-400 max-w-sm mx-auto leading-relaxed">
-                      Obrigado pelo seu interesse. Nós salvamos seus dados de contato localmente. Nossa equipe técnica entrará em contato em breve.
+                      Para concluir a solicitação, envie a mensagem no WhatsApp. Se não abrir automaticamente, use o botão abaixo.
                     </p>
                   </div>
 

@@ -42,7 +42,7 @@ export default function Header({ onOpenBudgetModal }: HeaderProps) {
     { id: 'projetos', label: 'Projetos' },
     { id: 'servicos', label: 'Serviços' },
     { id: 'diferenciais', label: 'Diferenciais' },
-    { id: 'fundador', label: 'Fundador' },
+    { id: 'fundador', label: 'Pessoas' },
     { id: 'contato', label: 'Contato' }
   ];
 

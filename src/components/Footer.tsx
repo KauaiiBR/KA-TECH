@@ -1,5 +1,6 @@
 import { Instagram, Linkedin, Phone, MessageSquareCode, Heart } from 'lucide-react';
 import kaTechLogo from '../assets/images/LogoPrincipal.png';
+import { whatsAppUrl } from '../contact';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -72,7 +73,7 @@ export default function Footer() {
                 <Linkedin size={14} />
               </a>
               <a
-                href="https://api.whatsapp.com/send?phone=5538999406432"
+                href={whatsAppUrl}
                 target="_blank"
                 rel="noreferrer noopener"
                 className="w-8 h-8 rounded bg-neutral-900 border border-white/5 hover:border-[#7C3AED]/30 text-gray-400 hover:text-green-500 flex items-center justify-center transition-all duration-300"
@@ -106,7 +107,7 @@ export default function Footer() {
               </li>
               <li>
                 <button onClick={() => handleFooterNavClick('fundador')} className="hover:text-white transition-colors cursor-pointer">
-                  Sobre o Fundador
+                  Por trás da KA Tech
                 </button>
               </li>
               <li>

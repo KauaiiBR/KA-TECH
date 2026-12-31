@@ -1,35 +1,129 @@
-import { ArrowUpRight } from 'lucide-react';
-import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useRef, useState } from 'react';
 import founderPhoto from '../assets/images/fundador.png';
+import tiagoPhoto from '../assets/images/tiago.jpeg';
+import './founder-showcase.css';
+
+const people = [
+  {
+    name: 'Kauã',
+    detail: 'Fundador / Full-stack',
+    role: 'Fundador e proprietário / Desenvolvedor full-stack',
+    introduction: 'Eu sou Kauã Ribeiro da Paixão, fundador e proprietário da KA Tech e desenvolvedor full-stack. Transformo necessidades reais em soluções digitais completas, conectando estratégia, interface e tecnologia do planejamento à implementação.',
+    complement: 'Acredito que uma boa solução começa ouvindo quem está do outro lado. De Pirapora, MG, crio experiências digitais com personalidade, atenção aos detalhes e foco no que faz sentido para cada negócio.',
+    photo: founderPhoto,
+    alt: 'Retrato de Kauã Ribeiro da Paixão, fundador da KA Tech Solutions',
+  },
+  {
+    name: 'Tiago',
+    detail: 'Sócio / Produto e Experiência',
+    role: 'Sócio / Produto e Experiência Digital',
+    introduction: 'Como sócio da KA Tech, Tiago atua na frente de Produto e Experiência Digital, conectando as necessidades de cada negócio à forma como as pessoas usam a tecnologia.',
+    complement: 'Seu trabalho une visão de produto e atenção às interfaces para criar jornadas claras, funcionais e coerentes, do primeiro contato à entrega.',
+    photo: tiagoPhoto,
+    alt: 'Retrato de Tiago, sócio da KA Tech Solutions',
+  },
+];
 
 export default function FounderShowcase() {
-  const reduceMotion = useReducedMotion();
-  const portrait = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: portrait, offset: ['start end', 'start center'] });
-  const opening = useTransform(scrollYProgress, [0, 1], ['inset(0 49% 0 49%)', 'inset(0 0% 0 0%)']);
+  const [active, setActive] = useState(0);
+  const [announcement, setAnnouncement] = useState('');
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+
+  const selectPerson = (index: number) => {
+    setActive(index);
+    setAnnouncement(`${people[index].name}, ${people[index].role}`);
+  };
+
+  const current = people[active];
 
   return (
-    <section id="fundador" className="relative overflow-hidden border-t border-white/10 bg-[#110c19] py-24 sm:py-32">
-      <div className="absolute -right-36 top-0 h-[600px] w-[600px] rounded-full bg-violet-700/10 blur-[120px]" aria-hidden="true" />
-      <div className="relative mx-auto max-w-[1600px] px-5 sm:px-10 lg:px-16">
-        <div className="mb-14 border-t border-white/20 pt-6 font-mono text-xs uppercase tracking-[0.22em] text-[#b48aff]">04 / Por trás da KA Tech</div>
-        <div className="grid items-center gap-12 lg:grid-cols-[45%_55%] lg:gap-16">
-          <div ref={portrait} className="relative mx-auto w-full max-w-[240px] sm:max-w-[300px] lg:max-w-[340px]">
-            <div className="absolute -left-4 -top-4 h-full w-full border border-[#a77aff]/50" aria-hidden="true" />
-            <motion.img src={founderPhoto} alt="Kauã Ribeiro da Paixão, fundador da KA Tech Solutions" loading="lazy" width={941} height={1672} style={{ clipPath: reduceMotion ? 'none' : opening }} className="relative block h-auto w-full" />
-            <span className="relative block w-fit bg-[#a77aff] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-[#100820]">Fundador / Desenvolvedor</span>
-          </div>
-          <motion.div initial={reduceMotion ? false : { opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, delay: 0.15 }} className="lg:pr-10">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#b48aff]">Muito além das telas</span>
-            <h2 className="mt-6 max-w-[18ch] font-display text-[clamp(2rem,4vw,3.75rem)] font-black leading-[1.08] tracking-tight text-white">Quem está por trás do <span className="text-[#a77aff]">código</span></h2>
-            <p className="mt-9 max-w-xl text-lg leading-relaxed text-white/70">Eu sou Kauã Ribeiro da Paixão, fundador da KA Tech. Acredito que uma boa solução começa ouvindo quem está do outro lado. Por isso, crio experiências digitais com personalidade, estratégia e atenção a cada detalhe.</p>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/50">De Pirapora, MG, para marcas que querem ir mais longe. Do primeiro esboço ao lançamento, a ideia é simples: construir algo que faça sentido para o seu negócio.</p>
-            <div className="mt-10 flex flex-wrap gap-6">
-              <a href="#contato" className="group inline-flex items-center gap-4 border-b border-[#b48aff] pb-3 font-display text-xs font-black uppercase tracking-[0.14em] text-white hover:text-[#b48aff]">Vamos conversar <ArrowUpRight size={18} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" /></a>
-              <a href="https://kauapaixaoport.netlify.app" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-4 border-b border-white/30 pb-3 font-display text-xs font-black uppercase tracking-[0.14em] text-white/65 hover:text-white">Portfólio pessoal <ArrowUpRight size={18} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" /></a>
+    <section id="fundador" className="people-showcase">
+      <div className="people-showcase__glow" aria-hidden="true" />
+      <div className="people-showcase__inner">
+        <div className="people-showcase__eyebrow">04 / Por trás da KA Tech</div>
+        <div className="people-showcase__layout">
+          <div className="people-showcase__gallery" onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+              event.preventDefault();
+              selectPerson((active + (event.key === 'ArrowRight' ? 1 : people.length - 1)) % people.length);
+            }
+          }}>
+            <div className="people-showcase__topline">
+              <span>Retratos / KA Tech</span>
+              <span>0{active + 1} — 0{people.length}</span>
             </div>
-          </motion.div>
+            <div
+              className="people-showcase__portraits"
+              data-active={active}
+              onTouchStart={(event) => {
+                touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+                suppressClick.current = false;
+              }}
+              onTouchEnd={(event) => {
+                if (!touchStart.current) return;
+                const dx = event.changedTouches[0].clientX - touchStart.current.x;
+                const dy = event.changedTouches[0].clientY - touchStart.current.y;
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+                  suppressClick.current = true;
+                  selectPerson(dx < 0 ? 1 : 0);
+                }
+                touchStart.current = null;
+              }}
+              onClickCapture={(event) => {
+                if (suppressClick.current) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  suppressClick.current = false;
+                }
+              }}
+            >
+              {people.map((person, index) => (
+                <button
+                  key={person.name}
+                  type="button"
+                  className={`people-showcase__portrait people-showcase__portrait--${index}`}
+                  aria-label={`Destacar retrato de ${person.name}`}
+                  aria-pressed={active === index}
+                  onClick={() => selectPerson(index)}
+                >
+                  <img src={person.photo} alt={person.alt} loading="lazy" />
+                  <span className="people-showcase__portrait-shade" aria-hidden="true" />
+                  <span className="people-showcase__portrait-info">
+                    <span className="people-showcase__portrait-number">0{index + 1} / Retrato</span>
+                    <span className="people-showcase__portrait-name">{person.name}</span>
+                    <span className="people-showcase__portrait-detail">{person.detail}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="people-showcase__controls">
+              <div className="people-showcase__tabs" role="group" aria-label="Escolher pessoa">
+                {people.map((person, index) => (
+                  <button key={person.name} type="button" aria-pressed={active === index} onClick={() => selectPerson(index)}>0{index + 1} / {person.name}</button>
+                ))}
+              </div>
+              <div className="people-showcase__arrows">
+                <button type="button" aria-label="Retrato anterior" onClick={() => selectPerson((active + people.length - 1) % people.length)}><ArrowLeft size={18} /></button>
+                <button type="button" aria-label="Próximo retrato" onClick={() => selectPerson((active + 1) % people.length)}><ArrowRight size={18} /></button>
+              </div>
+            </div>
+            <span className="sr-only" aria-live="polite">{announcement}</span>
+          </div>
+          <div className="people-showcase__story">
+            <div key={active} className="people-showcase__copy">
+              <span className="people-showcase__kicker">{current.role}</span>
+              <h2>{current.name}<span>.</span></h2>
+              <div className="people-showcase__rule" aria-hidden="true" />
+              <p>{current.introduction}</p>
+              <p>{current.complement}</p>
+            </div>
+            <div className="people-showcase__links">
+              <a href="#contato">Vamos conversar <ArrowUpRight size={18} aria-hidden="true" /></a>
+              {active === 0 && <a href="https://kauapaixaoport.netlify.app" target="_blank" rel="noopener noreferrer">Portfólio pessoal <ArrowUpRight size={18} aria-hidden="true" /></a>}
+            </div>
+          </div>
         </div>
       </div>
     </section>
